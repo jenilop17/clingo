@@ -1,0 +1,102 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/geist';
+
+@theme {
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  /* Ink night ramp + signal amber (design.md > Color) */
+  --color-base: #0b0d14;
+  --color-deep: #07080d;
+  --color-surface: #11141c;
+  --color-raised: #1a1e28;
+  --color-high: #232837;
+  --color-line: rgb(238 240 245 / 0.09);
+  --color-fg: #eef0f5;
+  --color-muted: #a3a9b8;
+  --color-subtle: #7a8296;
+  --color-accent: #ffb547;
+  --color-accent-hover: #ffc46e;
+  --color-on-accent: #1a1204;
+  --color-danger: #e5484d;
+  --ease-brand: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html { background: var(--color-base); color: var(--color-fg); color-scheme: dark; }
+  body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+  h1, h2, h3, h4, h5, h6 { text-wrap: balance; }
+  p, li { text-wrap: pretty; }
+  :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+  ::selection { background: var(--color-accent); color: var(--color-on-accent); }
+}
+
+/* Named text styles (design.md > Type) */
+@utility heading-1 { font-size: 3.75rem; line-height: 1; font-weight: 600; letter-spacing: -0.025em;
+  @media (width < 40rem) { font-size: 3rem; } }
+@utility heading-2 { font-size: 3rem; line-height: 1; font-weight: 600; letter-spacing: -0.02em;
+  @media (width < 40rem) { font-size: 2.25rem; line-height: 2.5rem; } }
+@utility heading-3 { font-size: 2.25rem; line-height: 2.5rem; font-weight: 600; letter-spacing: -0.015em;
+  @media (width < 40rem) { font-size: 1.875rem; line-height: 2.25rem; } }
+@utility heading-4 { font-size: 1.875rem; line-height: 2.25rem; font-weight: 600; }
+@utility heading-5 { font-size: 1.5rem; line-height: 2rem; font-weight: 600; }
+@utility heading-6 { font-size: 1.25rem; line-height: 1.75rem; font-weight: 600; }
+@utility title-1 { font-size: 1.25rem; line-height: 1.75rem; font-weight: 500; }
+@utility title-2 { font-size: 1.125rem; line-height: 1.75rem; font-weight: 500; }
+@utility title-3 { font-size: 1rem; line-height: 1.5rem; font-weight: 500; }
+@utility title-4 { font-size: 0.875rem; line-height: 1.25rem; font-weight: 500; }
+@utility title-5 { font-size: 0.75rem; line-height: 1rem; font-weight: 500; }
+@utility body-1 { font-size: 1rem; line-height: 1.5rem; font-weight: 600; }
+@utility body-2 { font-size: 1rem; line-height: 1.5rem; font-weight: 500; }
+@utility body-3 { font-size: 1rem; line-height: 1.5rem; font-weight: 400; }
+@utility body-4 { font-size: 0.875rem; line-height: 1.25rem; font-weight: 600; }
+@utility body-5 { font-size: 0.875rem; line-height: 1.25rem; font-weight: 500; }
+@utility body-6 { font-size: 0.875rem; line-height: 1.25rem; font-weight: 400; }
+@utility button-lg { font-size: 1.125rem; line-height: 1.75rem; font-weight: 600; }
+@utility button-md { font-size: 1rem; line-height: 1.5rem; font-weight: 600; }
+@utility button-sm { font-size: 0.875rem; line-height: 1.25rem; font-weight: 600; }
+@utility button-xsm { font-size: 0.75rem; line-height: 1rem; font-weight: 600; }
+@utility caption-1 { font-size: 0.875rem; line-height: 1.25rem; font-weight: 500; }
+@utility caption-2 { font-size: 0.875rem; line-height: 1.25rem; font-weight: 400; }
+@utility caption-3 { font-size: 0.75rem; line-height: 1rem; font-weight: 600; }
+@utility caption-4 { font-size: 0.75rem; line-height: 1rem; font-weight: 500; }
+@utility caption-5 { font-size: 0.75rem; line-height: 1rem; font-weight: 400; }
+
+/* Hero heading: the only gradient on the site (design.md > Color) */
+@utility text-hero {
+  background: linear-gradient(to right, #eef0f5, #a3a9b8);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+
+/* Marquee: CSS only, opted in to motion, pausable via [data-paused] */
+@keyframes marquee { to { translate: -50% 0; } }
+.marquee-track { width: max-content; }
+@media (prefers-reduced-motion: no-preference) {
+  .marquee-track { animation: marquee 48s linear infinite; }
+  .marquee-track[data-paused='true'] { animation-play-state: paused; }
+}
+
+/* Skeleton shimmer: opacity only */
+@keyframes pulse-soft { 50% { opacity: 0.5; } }
+.skeleton { background: var(--color-raised); }
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton { animation: pulse-soft 1.6s var(--ease-brand) infinite; }
+}
+
+/* FAQ accordion: smooth open via ::details-content (progressive enhancement) */
+.faq details { interpolate-size: allow-keywords; }
+.faq details::details-content { block-size: 0; overflow: clip; contain: layout; }
+.faq details[open]::details-content { block-size: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  .faq details::details-content {
+    transition: block-size 500ms var(--ease-brand), content-visibility 500ms allow-discrete;
+  }
+}
+
+/* Filter bottom sheet: native <dialog> slides up/down (docs/guides/motion.md, @starting-style + allow-discrete). */
+.sheet::backdrop { opacity: 0; transition: opacity 0.3s var(--ease-brand), display 0.3s, overlay 0.3s; transition-behavior: allow-discrete; }
+.sheet[open]::backdrop { opacity: 1; }
+@starting-style { .sheet[open]::backdrop { opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .sheet { translate: 0 100%; transition: translate 0.5s var(--ease-brand), display 0.5s, overlay 0.5s; transition-behavior: allow-discrete; }
+  .sheet[open] { translate: 0 0; }
+  @starting-style { .sheet[open] { translate: 0 100%; } }
+}
