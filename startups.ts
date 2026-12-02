@@ -1,3 +1,5 @@
+import { supabase } from './supabase'
+
 // Fictional sample data. Every listing UI must show a "Sample data" note.
 export type Stage = 'Pre-seed' | 'Seed' | 'Series A' | 'Series B'
 export type Sector = 'HealthTech' | 'ClimateTech' | 'FinTech' | 'AI' | 'EdTech' | 'Logistics' | 'Commerce'
@@ -75,3 +77,16 @@ export const startups: Startup[] = [
 ]
 
 export const getStartup = (id: string) => startups.find((s) => s.id === id)
+
+// Adds approved founder listings from the database to the sample list.
+export async function loadListings() {
+  const { data, error } = await supabase.from('startups').select('id,name,sector,stage,region,blurb,raising,founder').eq('approved', true).order('created_at')
+  if (error || !data) return
+  for (const r of data) {
+    startups.push({
+      id: 'live-' + r.id, name: r.name, tagline: r.blurb, sector: r.sector as Sector, stage: r.stage as Stage,
+      city: r.region, region: r.region as Region, seeking: Number(r.raising) || 1, committed: 0,
+      founded: new Date().getFullYear(), team: [{ name: r.founder || 'Founder', role: 'Founder' }], traction: [], about: r.blurb,
+    })
+  }
+}
